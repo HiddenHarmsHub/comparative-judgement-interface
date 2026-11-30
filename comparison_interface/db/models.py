@@ -159,6 +159,7 @@ class Comparison(db.Model, BaseModel):
     item_2_id = db.Column(db.Integer, db.ForeignKey('item.item_id'), nullable=False)
     selected_item_id = db.Column(db.Integer, db.ForeignKey('item.item_id'), nullable=True)
     state = db.Column(db.String(20), nullable=False)
+    grouping_hash = db.Column(db.Integer, nullable=True)
     created = db.Column(db.DateTime(timezone=True), default=datetime.now)
     updated = db.Column(db.DateTime(timezone=True), default=datetime.now)
 
@@ -285,6 +286,7 @@ class StudyControl(db.Model, BaseModel):
     offer_escape_route_between_cycles = db.Column(db.Boolean, nullable=False)
     cycle_length = db.Column(db.Integer, nullable=False)
     maximum_cycles_per_user = db.Column(db.Integer, nullable=False)
+    hard_stop = db.Column(db.Integer, nullable=True)
 
     def get_conf(self, study_id):
         """Get the study control configuration.

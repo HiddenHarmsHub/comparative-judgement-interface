@@ -30,6 +30,7 @@ class Settings:
     BEHAVIOUR_RENDER_COOKIE_BANNER = "renderCookieBanner"
     BEHAVIOUR_ESCAPE_ROUTE = "offerEscapeRouteBetweenCycles"
     BEHAVIOUR_CYCLE_LENGTH = "cycleLength"
+    BEHAVIOUR_HARD_STOP = "hardStop"
     BEHAVIOUR_MAX_CYCLES = "maximumCyclesPerUser"
     BEHAVIOUR_ALLOW_TIES = "allowTies"
     BEHAVIOUR_ALLOW_SKIP = "allowSkip"
