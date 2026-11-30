@@ -1,4 +1,5 @@
 from datetime import datetime, timezone
+from unittest.mock import call
 
 import pytest
 from numpy import random
@@ -541,8 +542,11 @@ def test_custom_item_retrieval(mocker, custom_weight_app):
     ranker._app = custom_weight_app
     mock_rng.choice.return_value = [4, 8]
     ranker._get_custom_items()
-    # check that we feed the correct data to the random item generator
-    mock_rng.choice.assert_called_once_with([4, 5, 6, 7, 8, 9], 1, p=[0.1, 0.2, 0.2, 0.3, 0.1, 0.1], replace=False)
+    # check that we feed the correct data to the random item generator both times
+    assert mock_rng.choice.call_args_list == [
+        call([4, 5, 6, 7, 8, 9], 1, p=[0.1, 0.2, 0.2, 0.3, 0.1, 0.1], replace=False),
+        call([0, 1], 1, replace=False),
+    ]
 
 
 @pytest.mark.usefixtures('add_basic_data_totals')
@@ -567,7 +571,10 @@ def test_weighted_totals_item_retrieval(mocker, custom_totals_app):
     mock_rng.choice.return_value = [4]
     ranker._get_random_pair()
     # check that we feed the correct data to the random item generator
-    mock_rng.choice.assert_called_once_with([x for x in range(1, 102)], 1, replace=False)
+    assert mock_rng.choice.call_args_list == [
+        call([x for x in range(1, 102)], 1, replace=False),
+        call([0, 1], 1, replace=False),
+    ]
 
 
 @pytest.mark.usefixtures('add_basic_data_totals')
@@ -597,7 +604,10 @@ def test_weighted_totals_item_retrieval_some_judgements(mocker, custom_totals_ap
     mock_rng.choice.return_value = [6]
     ranker._get_random_pair()
     # check that we feed the correct data to the random item generator
-    mock_rng.choice.assert_called_once_with([x for x in range(1, 102) if x not in judged_pairs], 1, replace=False)
+    assert mock_rng.choice.call_args_list == [
+        call([x for x in range(1, 102) if x not in judged_pairs], 1, replace=False),
+        call([0, 1], 1, replace=False),
+    ]
 
 
 @pytest.mark.usefixtures('add_basic_data_totals')
@@ -629,7 +639,10 @@ def test_weighted_totals_item_retrieval_last_pair(mocker, custom_totals_app):
     ranker._get_random_pair()
     # check that we feed the correct data to the random item generator, because we started with 0 unjudged they should
     # all have been reset so we should be calling it on all 101
-    mock_rng.choice.assert_called_once_with([x for x in range(1, 102)], 1, replace=False)
+    assert mock_rng.choice.call_args_list == [
+        call([x for x in range(1, 102)], 1, replace=False),
+        call([0, 1], 1, replace=False),
+    ]
     # additional check that we reset the judged values
     stmt = select(TotalItemPair.custom_item_pair_id).where(TotalItemPair.judged == False)  # NoQA
     result = db.session.execute(stmt).all()
