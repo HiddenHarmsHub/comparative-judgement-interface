@@ -359,6 +359,10 @@ class Setup:
                 config.multiple_questions = True
             else:
                 config.multiple_questions = False
+            if WS.BEHAVIOUR_HARD_STOP in study:
+                config.hard_stop = study[WS.BEHAVIOUR_HARD_STOP]
+            else:
+                config.hard_stop = None
             db.session.add(config)
             db.session.flush()
             self._setup_group(db, study, config.study_id)
