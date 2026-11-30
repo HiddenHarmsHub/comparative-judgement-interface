@@ -15,7 +15,8 @@
         {
             "offerEscapeRouteBetweenCycles": true,
             "cycleLength": 5,
-            "maximumCyclesPerUser": 2,
+            "maximumCyclesPerUser": 1,
+            "hardStop": 10,
             "allowTies": false,
             "allowSkip": true,
             "allowBack": true,
