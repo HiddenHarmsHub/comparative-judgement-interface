@@ -271,6 +271,8 @@ class Rank(Request):
             try:
                 db.session.add_all(comparisons)
                 db.session.commit()
+                # we don't need to worry about the WEIGHTED_TOTAL here because it is not allowed
+                # in a multiple question study
                 comparison_ids = [comparison.comparison_id for comparison in comparisons]
                 self._session['previous_comparison_id'] = comparison_ids
                 self._session['comparison_ids'] = self._session['comparison_ids'] + [comparison_ids]
@@ -585,7 +587,11 @@ class Rank(Request):
         query = db.select(Item).where(Item.item_id.in_([item_1_id, item_2_id]))
         items = db.session.scalars(query).all()
 
-        return items[0], items[1], int(selected_pair_id[0])
+        # randomise the order of the items
+        pair_order = self._app.rng.choice([0, 1])
+        if pair_order == 0:
+            return items[0], items[1], int(selected_pair_id[0])
+        return items[1], items[0], int(selected_pair_id[0])
 
     def _get_custom_items(self):
         """Get a random pair of items respecting the weights provided in config file.
@@ -625,7 +631,11 @@ class Rank(Request):
         query = db.select(Item).where(Item.item_id.in_([item_1_id, item_2_id]))
         items = db.session.scalars(query).all()
 
-        return items[0], items[1]
+        # 4. randomise the order of the items
+        pair_order = self._app.rng.choice([0, 1])
+        if pair_order == 0:
+            return items[0], items[1]
+        return items[1], items[0]
 
     def _get_random_items(self):
         """Get a random pair of items from the website configuration list.
@@ -660,5 +670,5 @@ class Rank(Request):
         # 2. Select randomly two items using the participant's group preferences
         selected_items_id = [None, None]
         selected_items_id = self._app.rng.choice(items_id, 2, replace=False)
-
+        # this does not need additional order randomisation
         return items[selected_items_id[0]], items[selected_items_id[1]]
