@@ -363,7 +363,7 @@ def test_increment_cycle_count(equal_weight_app):
 
 
 @pytest.mark.usefixtures('add_basic_data_equal')
-def test_comparison_stats_retrieval(equal_weight_app):
+def test_comparison_stats_retrieval_single(equal_weight_app):
     """
     GIVEN a flask app configured for testing and equal weights and with some comparisons made
     WHEN the comparison stats are requested
@@ -498,6 +498,230 @@ def test_comparison_stats_retrieval(equal_weight_app):
     counts = ranker._get_comparison_stats(False)
     assert counts[0] == 8
     assert counts[1] == 3
+
+
+@pytest.mark.usefixtures('add_basic_data_equal_subquestions')
+def test_comparison_stats_retrieval_with_subquestions(equal_weight_subquestions_app):
+    """
+    GIVEN a flask app configured for testing, equal weights and subquestions and with some comparisons made
+    WHEN the comparison stats are requested
+    THEN the correct figures are returned
+    """
+    comparison_data_list = [
+        # group 1, all selected
+        {
+            'participant_id': 1,
+            'study_id': 1,
+            'item_1_id': 1,
+            'item_2_id': 2,
+            'sub_question_id': 1,
+            'grouping_hash': 1,
+            'selected_item_id': 1,
+            'state': 'selected',
+            'created': datetime.now(timezone.utc),
+            'updated': datetime.now(timezone.utc),
+        },
+        {
+            'participant_id': 1,
+            'study_id': 1,
+            'item_1_id': 1,
+            'item_2_id': 2,
+            'sub_question_id': 2,
+            'grouping_hash': 1,
+            'selected_item_id': 1,
+            'state': 'selected',
+            'created': datetime.now(timezone.utc),
+            'updated': datetime.now(timezone.utc),
+        },
+        {
+            'participant_id': 1,
+            'study_id': 1,
+            'item_1_id': 1,
+            'item_2_id': 2,
+            'sub_question_id': 3,
+            'grouping_hash': 1,
+            'selected_item_id': 1,
+            'state': 'selected',
+            'created': datetime.now(timezone.utc),
+            'updated': datetime.now(timezone.utc),
+        },
+        {
+            'participant_id': 1,
+            'study_id': 1,
+            'item_1_id': 1,
+            'item_2_id': 2,
+            'sub_question_id': 4,
+            'grouping_hash': 1,
+            'selected_item_id': 1,
+            'state': 'selected',
+            'created': datetime.now(timezone.utc),
+            'updated': datetime.now(timezone.utc),
+        },
+        # group 2, all skipped
+        {
+            'participant_id': 1,
+            'study_id': 1,
+            'item_1_id': 4,
+            'item_2_id': 3,
+            'sub_question_id': 1,
+            'grouping_hash': 2,
+            'selected_item_id': None,
+            'state': 'skipped',
+            'created': datetime.now(timezone.utc),
+            'updated': datetime.now(timezone.utc),
+        },
+        {
+            'participant_id': 1,
+            'study_id': 1,
+            'item_1_id': 4,
+            'item_2_id': 3,
+            'sub_question_id': 2,
+            'grouping_hash': 2,
+            'selected_item_id': None,
+            'state': 'skipped',
+            'created': datetime.now(timezone.utc),
+            'updated': datetime.now(timezone.utc),
+        },
+        {
+            'participant_id': 1,
+            'study_id': 1,
+            'item_1_id': 4,
+            'item_2_id': 3,
+            'sub_question_id': 3,
+            'grouping_hash': 2,
+            'selected_item_id': None,
+            'state': 'skipped',
+            'created': datetime.now(timezone.utc),
+            'updated': datetime.now(timezone.utc),
+        },
+        {
+            'participant_id': 1,
+            'study_id': 1,
+            'item_1_id': 4,
+            'item_2_id': 3,
+            'sub_question_id': 4,
+            'grouping_hash': 2,
+            'selected_item_id': None,
+            'state': 'skipped',
+            'created': datetime.now(timezone.utc),
+            'updated': datetime.now(timezone.utc),
+        },
+        # group 3 a mix of selected and skipped
+        {
+            'participant_id': 1,
+            'study_id': 1,
+            'item_1_id': 1,
+            'item_2_id': 2,
+            'sub_question_id': 1,
+            'grouping_hash': 3,
+            'selected_item_id': 1,
+            'state': 'selected',
+            'created': datetime.now(timezone.utc),
+            'updated': datetime.now(timezone.utc),
+        },
+        {
+            'participant_id': 1,
+            'study_id': 1,
+            'item_1_id': 1,
+            'item_2_id': 3,
+            'sub_question_id': 2,
+            'grouping_hash': 3,
+            'selected_item_id': 3,
+            'state': 'selected',
+            'created': datetime.now(timezone.utc),
+            'updated': datetime.now(timezone.utc),
+        },
+        {
+            'participant_id': 1,
+            'study_id': 1,
+            'item_1_id': 1,
+            'item_2_id': 3,
+            'sub_question_id': 3,
+            'grouping_hash': 3,
+            'selected_item_id': None,
+            'state': 'skipped',
+            'created': datetime.now(timezone.utc),
+            'updated': datetime.now(timezone.utc),
+        },
+        {
+            'participant_id': 1,
+            'study_id': 1,
+            'item_1_id': 1,
+            'item_2_id': 3,
+            'sub_question_id': 4,
+            'grouping_hash': 3,
+            'selected_item_id': None,
+            'state': 'skipped',
+            'created': datetime.now(timezone.utc),
+            'updated': datetime.now(timezone.utc),
+        },
+        # group 4, tied and selected mix
+        {
+            'participant_id': 1,
+            'study_id': 1,
+            'item_1_id': 4,
+            'item_2_id': 3,
+            'sub_question_id': 1,
+            'grouping_hash': 4,
+            'selected_item_id': None,
+            'state': 'tied',
+            'created': datetime.now(timezone.utc),
+            'updated': datetime.now(timezone.utc),
+        },
+        {
+            'participant_id': 1,
+            'study_id': 1,
+            'item_1_id': 4,
+            'item_2_id': 3,
+            'sub_question_id': 2,
+            'grouping_hash': 4,
+            'selected_item_id': None,
+            'state': 'tied',
+            'created': datetime.now(timezone.utc),
+            'updated': datetime.now(timezone.utc),
+        },
+        {
+            'participant_id': 1,
+            'study_id': 1,
+            'item_1_id': 4,
+            'item_2_id': 3,
+            'sub_question_id': 3,
+            'grouping_hash': 4,
+            'selected_item_id': 4,
+            'state': 'selected',
+            'created': datetime.now(timezone.utc),
+            'updated': datetime.now(timezone.utc),
+        },
+        {
+            'participant_id': 1,
+            'study_id': 1,
+            'item_1_id': 4,
+            'item_2_id': 3,
+            'sub_question_id': 4,
+            'grouping_hash': 4,
+            'selected_item_id': 3,
+            'state': 'selected',
+            'created': datetime.now(timezone.utc),
+            'updated': datetime.now(timezone.utc),
+        },
+    ]
+    for comparison_data in comparison_data_list:
+        comparison = Comparison(**comparison_data)
+        db.session.add(comparison)
+    db.session.commit()
+
+    request = Request(equal_weight_subquestions_app, {})
+    request._session['participant_id'] = 1
+    request._session['group_ids'] = [1]
+    request._session['study_id'] = 1
+    request._session['weight_conf'] = 'equal'
+    request._session['previous_comparison_id'] = 1
+    request._session['comparison_ids'] = [1, 2]
+    ranker = rank.Rank(request, request._session)
+    ranker._app = request._app
+    counts = ranker._get_comparison_stats(True)
+    assert counts[0] == 2
+    assert counts[1] == 2
 
 
 @pytest.mark.usefixtures('add_basic_data_equal')
