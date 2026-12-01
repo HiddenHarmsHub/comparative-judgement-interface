@@ -546,6 +546,8 @@ def test_redirect_after_final_cycle_end(mocker, equal_weight_client, equal_weigh
     assert b'id="continue_button"' not in response.data
 
 
+# TODO: add tests for regular ghost counting in multiple questions
+
 def test_no_escape_route_if_setting_off(mocker, participant_data):
     """
     GIVEN a flask app configured for testing and equal weights and basic data
