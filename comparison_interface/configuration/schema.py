@@ -521,12 +521,3 @@ class Configuration(Schema):
                         "If multiple item groups are defined then both userRegistrationGroupQuestionLabel and "
                         "userRegistrationGroupSelectionErr must be provided in the same study section."
                     )
-            # make sure that the weighted-total option is not selected if there are multiple questions
-            # if (
-            #     'rankItemSubQuestions' in study
-            #     and study['comparisonConfiguration']['weightConfiguration'] == 'weighted-total'
-            # ):
-            #     raise ValidationError(
-            #         'The weighted-total configuration is not compatible with the multiple sub-questions option. '
-            #         f'You need to have one question per study or change the weight configuration in study {i + 1}.'
-            #     )
