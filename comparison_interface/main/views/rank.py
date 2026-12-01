@@ -271,8 +271,6 @@ class Rank(Request):
             try:
                 db.session.add_all(comparisons)
                 db.session.commit()
-                # we don't need to worry about the WEIGHTED_TOTAL here because it is not allowed
-                # in a multiple question study
                 comparison_ids = [comparison.comparison_id for comparison in comparisons]
                 self._session['previous_comparison_id'] = comparison_ids
                 self._session['comparison_ids'] = self._session['comparison_ids'] + [comparison_ids]
