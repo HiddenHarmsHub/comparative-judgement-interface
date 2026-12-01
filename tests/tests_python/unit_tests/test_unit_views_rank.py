@@ -545,7 +545,7 @@ def test_custom_item_retrieval(mocker, custom_weight_app):
     # check that we feed the correct data to the random item generator both times
     assert mock_rng.choice.call_args_list == [
         call([4, 5, 6, 7, 8, 9], 1, p=[0.1, 0.2, 0.2, 0.3, 0.1, 0.1], replace=False),
-        call([0, 1], 1, replace=False),
+        call([0, 1]),
     ]
 
 
@@ -573,7 +573,7 @@ def test_weighted_totals_item_retrieval(mocker, custom_totals_app):
     # check that we feed the correct data to the random item generator
     assert mock_rng.choice.call_args_list == [
         call([x for x in range(1, 102)], 1, replace=False),
-        call([0, 1], 1, replace=False),
+        call([0, 1]),
     ]
 
 
@@ -606,7 +606,7 @@ def test_weighted_totals_item_retrieval_some_judgements(mocker, custom_totals_ap
     # check that we feed the correct data to the random item generator
     assert mock_rng.choice.call_args_list == [
         call([x for x in range(1, 102) if x not in judged_pairs], 1, replace=False),
-        call([0, 1], 1, replace=False),
+        call([0, 1]),
     ]
 
 
@@ -641,7 +641,7 @@ def test_weighted_totals_item_retrieval_last_pair(mocker, custom_totals_app):
     # all have been reset so we should be calling it on all 101
     assert mock_rng.choice.call_args_list == [
         call([x for x in range(1, 102)], 1, replace=False),
-        call([0, 1], 1, replace=False),
+        call([0, 1]),
     ]
     # additional check that we reset the judged values
     stmt = select(TotalItemPair.custom_item_pair_id).where(TotalItemPair.judged == False)  # NoQA

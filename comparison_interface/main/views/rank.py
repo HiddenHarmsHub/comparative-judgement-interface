@@ -588,7 +588,7 @@ class Rank(Request):
         items = db.session.scalars(query).all()
 
         # randomise the order of the items
-        pair_order = self._app.rng.choice([0, 1], 1, replace=False)
+        pair_order = self._app.rng.choice([0, 1])
         if pair_order == 0:
             return items[0], items[1], int(selected_pair_id[0])
         return items[1], items[0], int(selected_pair_id[0])
@@ -632,7 +632,7 @@ class Rank(Request):
         items = db.session.scalars(query).all()
 
         # 4. randomise the order of the items
-        pair_order = self._app.rng.choice([0, 1], 1, replace=False)
+        pair_order = self._app.rng.choice([0, 1])
         if pair_order == 0:
             return items[0], items[1]
         return items[1], items[0]
