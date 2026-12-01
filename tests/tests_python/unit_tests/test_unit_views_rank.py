@@ -545,7 +545,7 @@ def test_custom_item_retrieval(mocker, custom_weight_app):
     # check that we feed the correct data to the random item generator both times
     assert mock_rng.choice.call_args_list == [
         call([4, 5, 6, 7, 8, 9], 1, p=[0.1, 0.2, 0.2, 0.3, 0.1, 0.1], replace=False),
-        call([0, 1], 1, replace=False),
+        call([0, 1]),
     ]
 
 
@@ -573,7 +573,7 @@ def test_weighted_totals_item_retrieval(mocker, custom_totals_app):
     # check that we feed the correct data to the random item generator
     assert mock_rng.choice.call_args_list == [
         call([x for x in range(1, 102)], 1, replace=False),
-        call([0, 1], 1, replace=False),
+        call([0, 1]),
     ]
 
 
