@@ -351,9 +351,7 @@ class UserField(Schema):
     maxLimit = fields.Int()
     minLimit = fields.Int()
     required = fields.Boolean(required=True)
-    option = OptionalMultiLangField(
-        required=False, value_type="list"
-    )  # fields.List(fields.Str(), validate=[validate.Length(min=1, max=50)])
+    option = OptionalMultiLangField(required=False, value_type="list")
 
     @validates('name')
     def _validate_name(self, name, data_key):
@@ -439,7 +437,15 @@ class StudyConfiguration(Schema):
                 "The fields cycleLength and maximumCyclesPerUser are both required if offerEscapeRouteBetweenCycles "
                 "is true"
             )
-
+        # make sure that the weighted-total option is not selected if there are multiple questions
+        if (
+            'rankItemSubQuestions' in data
+            and data['comparisonConfiguration']['weightConfiguration'] == 'weighted-total'
+        ):
+            raise ValidationError(
+                'The weighted-total configuration is not compatible with the multiple sub-questions option. '
+                'You need to have one question per study or change the weight configuration.'
+            )
         return data
 
 
@@ -455,7 +461,6 @@ class Configuration(Schema):
     studyConfiguration = fields.List(
         fields.Nested(StudyConfiguration()), required=True, validate=[validate.Length(min=1, max=5)]
     )
-    # comparisonConfiguration = fields.Nested(ComparisonConfiguration(), required=True)
     websiteTextConfiguration = fields.Nested(WebsiteTextConfiguration(), required=True)
     userFieldsConfiguration = fields.List(
         fields.Nested(UserField()), required=True, validate=[validate.Length(min=0, max=20)]
@@ -505,7 +510,7 @@ class Configuration(Schema):
                     if language not in value.keys():
                         self.missing_translation_warnings.append(field_name)
 
-        for i, study in enumerate(data['studyConfiguration']):
+        for study in data['studyConfiguration']:
             # Check that if we have defined multiple groups then we have the relevant selection/error text available
             if 'groups' in study['comparisonConfiguration'] and len(study['comparisonConfiguration']['groups']) > 1:
                 if (
