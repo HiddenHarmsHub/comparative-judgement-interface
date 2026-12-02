@@ -265,7 +265,7 @@ def add_basic_data_equal(equal_weight_client):
     study_control = StudyControl(**study_control_data)
     db.session.add(study_control)
     db.session.commit()
-    # add data for a participant with 9 item preferences (for 12 group items)
+    # add data for a participant
     participant_data = {
         'name': 'Tester One',
         'country': 'England',
@@ -314,22 +314,6 @@ def add_basic_data_equal(equal_weight_client):
 
 @pytest.fixture()
 def add_basic_data_equal_subquestions(equal_weight_subquestions_client):
-    # study_control_data = {
-    #     'study_sequence': 1,
-    #     'weight_configuration': 'equal',
-    #     'allow_ties': False,
-    #     'allow_skip': True,
-    #     'allow_back': True,
-    #     'multiple_questions': True,
-    #     'offer_escape_route_between_cycles': True,
-    #     'cycle_length': 5,
-    #     'maximum_cycles_per_user': 2,
-    #     'hard_stop': 8,
-    # }
-    # study_control = StudyControl(**study_control_data)
-    # db.session.add(study_control)
-    # db.session.commit()
-    # add data for a participant with 9 item preferences (for 12 group items)
     participant_data = {
         'name': 'Tester One',
         'country': 'England',

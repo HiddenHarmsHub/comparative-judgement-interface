@@ -546,7 +546,62 @@ def test_redirect_after_final_cycle_end(mocker, equal_weight_client, equal_weigh
     assert b'id="continue_button"' not in response.data
 
 
-# TODO: add tests for regular ghost counting in multiple questions
+@pytest.mark.usefixtures('add_basic_data_equal_subquestions')
+def test_redirect_after_regular_cycle_end_subquestions(mocker, equal_weight_subquestions_client, equal_weight_subquestions_app):
+    """
+    GIVEN a flask app configured for testing and equal weights with subquestions and basic data
+    WHEN a logged in participant gets to the end of a cycle (with no skips)
+    THEN they are redirected to the thank you page
+    """
+    participant_id = 1
+    participant_study = db.session.scalars(
+        db.select(ParticipantStudy).where(ParticipantStudy.participant_id == participant_id)
+    ).one_or_none()
+    with equal_weight_subquestions_client.session_transaction() as session:
+        session['participant_id'] = participant_id
+        session['group_ids'] = [1]
+        session['weight_conf'] = 'equal'
+        session['previous_comparison_id'] = None
+        session['comparison_ids'] = []
+        session['study_id'] = participant_study.study_id
+    cycle_length = WS.get_study_conf(WS.BEHAVIOUR_CYCLE_LENGTH, participant_study.study_id, equal_weight_subquestions_app)
+    get_stats = mocker.patch.object(rank.Rank, '_get_comparison_stats')
+    get_stats.side_effect = [(cycle_length, 0)]
+    participant_study.completed_cycles = 0
+    db.session.commit()
+    response = equal_weight_subquestions_client.get("/rank", follow_redirects=True)
+    assert response.status_code == 200
+    assert b'Comparison Software: Thank You' in response.data
+
+
+@pytest.mark.usefixtures('add_basic_data_equal_subquestions')
+def test_redirect_after_hard_stop_subquestions(mocker, equal_weight_subquestions_client, equal_weight_subquestions_app):
+    """
+    GIVEN a flask app configured for testing and equal weights with subquestions and basic data
+    WHEN a logged in participant gets to the hard stop limit with some skips
+    THEN they are redirected to the thank you page
+    """
+    participant_id = 1
+    participant_study = db.session.scalars(
+        db.select(ParticipantStudy).where(ParticipantStudy.participant_id == participant_id)
+    ).one_or_none()
+    with equal_weight_subquestions_client.session_transaction() as session:
+        session['participant_id'] = participant_id
+        session['group_ids'] = [1]
+        session['weight_conf'] = 'equal'
+        session['previous_comparison_id'] = None
+        session['comparison_ids'] = []
+        session['study_id'] = participant_study.study_id
+    cycle_length = WS.get_study_conf(WS.BEHAVIOUR_CYCLE_LENGTH, participant_study.study_id, equal_weight_subquestions_app)
+    hard_stop = WS.get_study_conf(WS.BEHAVIOUR_HARD_STOP, participant_study.study_id, equal_weight_subquestions_app)
+    get_stats = mocker.patch.object(rank.Rank, '_get_comparison_stats')
+    get_stats.side_effect = [(cycle_length - 1, hard_stop - (cycle_length - 1))]
+    participant_study.completed_cycles = 0
+    db.session.commit()
+    response = equal_weight_subquestions_client.get("/rank", follow_redirects=True)
+    assert response.status_code == 200
+    assert b'Comparison Software: Thank You' in response.data
+
 
 def test_no_escape_route_if_setting_off(mocker, participant_data):
     """
