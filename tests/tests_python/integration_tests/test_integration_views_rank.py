@@ -547,7 +547,9 @@ def test_redirect_after_final_cycle_end(mocker, equal_weight_client, equal_weigh
 
 
 @pytest.mark.usefixtures('add_basic_data_equal_subquestions')
-def test_redirect_after_regular_cycle_end_subquestions(mocker, equal_weight_subquestions_client, equal_weight_subquestions_app):
+def test_redirect_after_regular_cycle_end_subquestions(
+    mocker, equal_weight_subquestions_client, equal_weight_subquestions_app
+):
     """
     GIVEN a flask app configured for testing and equal weights with subquestions and basic data
     WHEN a logged in participant gets to the end of a cycle (with no skips)
@@ -564,7 +566,9 @@ def test_redirect_after_regular_cycle_end_subquestions(mocker, equal_weight_subq
         session['previous_comparison_id'] = None
         session['comparison_ids'] = []
         session['study_id'] = participant_study.study_id
-    cycle_length = WS.get_study_conf(WS.BEHAVIOUR_CYCLE_LENGTH, participant_study.study_id, equal_weight_subquestions_app)
+    cycle_length = WS.get_study_conf(
+        WS.BEHAVIOUR_CYCLE_LENGTH, participant_study.study_id, equal_weight_subquestions_app
+    )
     get_stats = mocker.patch.object(rank.Rank, '_get_comparison_stats')
     get_stats.side_effect = [(cycle_length, 0)]
     participant_study.completed_cycles = 0
@@ -592,7 +596,9 @@ def test_redirect_after_hard_stop_subquestions(mocker, equal_weight_subquestions
         session['previous_comparison_id'] = None
         session['comparison_ids'] = []
         session['study_id'] = participant_study.study_id
-    cycle_length = WS.get_study_conf(WS.BEHAVIOUR_CYCLE_LENGTH, participant_study.study_id, equal_weight_subquestions_app)
+    cycle_length = WS.get_study_conf(
+        WS.BEHAVIOUR_CYCLE_LENGTH, participant_study.study_id, equal_weight_subquestions_app
+    )
     hard_stop = WS.get_study_conf(WS.BEHAVIOUR_HARD_STOP, participant_study.study_id, equal_weight_subquestions_app)
     get_stats = mocker.patch.object(rank.Rank, '_get_comparison_stats')
     get_stats.side_effect = [(cycle_length - 1, hard_stop - (cycle_length - 1))]
