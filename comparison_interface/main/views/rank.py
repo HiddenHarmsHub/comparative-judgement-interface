@@ -1,4 +1,5 @@
 from datetime import datetime, timezone
+from itertools import groupby
 
 from flask import abort
 from marshmallow import ValidationError
@@ -127,11 +128,21 @@ class Rank(Request):
             # If we have asked for an escape route check the counts and redirect if necessary
             completed_cycles = self._get_current_cycle()
 
-            if compared + skipped >= WS.get_study_conf(WS.BEHAVIOUR_CYCLE_LENGTH, self._study_id, self._app) * (
-                completed_cycles + 1
-            ):
-                self._increment_cycle_count()
-                return self._redirect('.thankyou')
+            if multiple_questions:
+                # then we need to check compared + skipped against the hard stop and compared against the cycle length
+                if compared + skipped >= WS.get_study_conf(WS.BEHAVIOUR_HARD_STOP, self._study_id, self._app) * (
+                    completed_cycles + 1
+                ) or compared >= WS.get_study_conf(WS.BEHAVIOUR_CYCLE_LENGTH, self._study_id, self._app) * (
+                    completed_cycles + 1
+                ):
+                    self._increment_cycle_count()
+                    return self._redirect('.thankyou')
+            else:
+                if compared + skipped >= WS.get_study_conf(WS.BEHAVIOUR_CYCLE_LENGTH, self._study_id, self._app) * (
+                    completed_cycles + 1
+                ):
+                    self._increment_cycle_count()
+                    return self._redirect('.thankyou')
 
         if multiple_questions:
             questions = self._get_sub_questions()
@@ -243,6 +254,15 @@ class Rank(Request):
         questions.sort(key=lambda x: int(x.rsplit("_", 1)[1]))
         comparisons = []
         total_skipped = 0
+        grouping_hash = hash(
+            (
+                self._session['participant_id'],
+                self._study_id,
+                response['item_1_id'],
+                response['item_2_id'],
+                datetime.now(timezone.utc),
+            )
+        )
         for question in questions:
             if len(response[question]) == 0:
                 state = Comparison.SKIPPED
@@ -263,6 +283,7 @@ class Rank(Request):
                 state=state,
                 sub_question_id=question.replace('question_', ''),
                 selected_item_id=selected_id,
+                grouping_hash=grouping_hash,
             )
             comparisons.append(c)
 
@@ -443,7 +464,7 @@ class Rank(Request):
         """Get summary statistics about the comparison made.
 
         Args:
-            multiple_studies (bool): Whether or not we are running in mutliple studies mode or not.
+            multiple_studies (bool): Whether we are running in multiple studies mode - or not.
 
         Returns:
             compared: Number of comparisons made
@@ -451,13 +472,23 @@ class Rank(Request):
         """
         if multiple_studies:
             skipped = 0
-            query = db.select(func.count(Comparison.comparison_id)).where(
-                Comparison.participant_id == self._session['participant_id'],
-                Comparison.study_id == self._study_id,
-                Comparison.sub_question_id == 1,
+            compared = 0
+            query = (
+                db.select(Comparison.grouping_hash, Comparison.state)
+                .where(
+                    Comparison.participant_id == self._session['participant_id'],
+                    Comparison.study_id == self._study_id,
+                )
+                .order_by(Comparison.grouping_hash)
             )
-            counts = db.session.execute(query).all()
-            compared = counts[0][0]
+            data = db.session.execute(query)
+            groups = [[row.state for row in items] for _, items in groupby(data, key=lambda row: row.grouping_hash)]
+            print(groups)
+            for group in groups:
+                if 'skipped' in group:
+                    skipped += 1
+                else:
+                    compared += 1
             return compared, skipped
 
         compared = 0

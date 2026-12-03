@@ -420,6 +420,7 @@ class StudyConfiguration(Schema):
     offerEscapeRouteBetweenCycles = fields.Boolean(required=True)
     cycleLength = fields.Integer(required=False)
     maximumCyclesPerUser = fields.Integer(required=False)
+    hardStop = fields.Integer(required=False)
     comparisonConfiguration = fields.Nested(ComparisonConfiguration(), required=True)
     rankItemInstructionLabel = OptionalMultiLangField(required=True, value_type="string", min_length=1, max_length=500)
     rankItemSubQuestions = OptionalMultiLangField(required=False, value_type="list", min_length=1, max_length=6)
@@ -435,8 +436,15 @@ class StudyConfiguration(Schema):
         if data['offerEscapeRouteBetweenCycles'] and ('cycleLength' not in data or 'maximumCyclesPerUser' not in data):
             raise ValidationError(
                 "The fields cycleLength and maximumCyclesPerUser are both required if offerEscapeRouteBetweenCycles "
-                "is true"
+                "is true."
             )
+        # if mutliple questions and escape route are on then we must supply a hard stop
+        if data['offerEscapeRouteBetweenCycles'] and 'rankItemSubQuestions' in data and 'hardStop' not in data:
+            raise ValidationError(
+                "A hardStop value must be provided if there are multiple subquestions and "
+                "offerEscapeRouteBetweenCycles is true."
+            )
+
         # make sure that the weighted-total option is not selected if there are multiple questions
         if (
             'rankItemSubQuestions' in data
