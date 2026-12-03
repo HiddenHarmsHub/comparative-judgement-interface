@@ -1,5 +1,7 @@
 """Handles all the URL routing."""
 
+from urllib.parse import urlsplit
+
 from flask import current_app, redirect, request, session
 
 from comparison_interface.main import blueprint
@@ -22,7 +24,16 @@ def set_language():
         session['language'] = language
     else:
         session['language'] = current_app.config["SUPPORTED_LANGUAGES"][0]
-    return redirect(request.referrer or '/')
+    # check that we are only redirecting to our own site
+    referrer = urlsplit((request.referrer or "").replace("\\", "/"))
+    if (
+        referrer.scheme not in ["http", "https"]
+        or referrer.netloc.casefold() != request.host.casefold()
+        or not referrer.path.startswith("/")
+        or referrer.path.startswith("//")
+    ):
+        return redirect("/")
+    return redirect(referrer.path + (f"?{referrer.query}" if referrer.query else ""))
 
 
 @blueprint.route('/introduction', methods=['GET'])
