@@ -411,6 +411,7 @@ class Setup:
                     if isinstance(config.string_value, list):
                         config.string_value = '||'.join(config.string_value)
                     db.session.add(config)
+        # TODO: load the group and item display names for each language
         if "rankItemSubQuestions" in study_config:
             if not isinstance(study_config["rankItemSubQuestions"], dict):
                 for i, question in enumerate(study_config["rankItemSubQuestions"]):
