@@ -54,7 +54,8 @@ def create_app(testing=False, test_config=None):
     csrf.init_app(app)
 
     with app.app_context():
-        inspector = inspect(db.engine)
+        db_engine = db.engines['study_db']
+        inspector = inspect(db_engine)
         if inspector.has_table("website_control"):
             website_control = db.session.execute(db.select(WebsiteControl)).scalar_one()
             app.config["SUPPORTED_LANGUAGES"] = list(website_control.supported_languages.keys())
