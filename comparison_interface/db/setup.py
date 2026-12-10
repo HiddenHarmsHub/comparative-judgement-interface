@@ -52,6 +52,9 @@ class Setup:
                     except IsADirectoryError:
                         pass
 
+            self.app.config["SUPPORTED_LANGUAGES"] = list(
+                self._get_config_value(WS.BEHAVIOUR_SUPPORTED_LANGUAGES).keys()
+            )
             self._setup_website_control(db)
             self._setup_registration_questions(db)
             self._setup_study_control(db)
@@ -386,6 +389,8 @@ class Setup:
                 db.session.add(config)
 
     def _extract_display_string(self, config, key, language, supported_languages):
+        if key not in config:
+            return None
         if not isinstance(config[key], dict):
             return config[key]
         else:
@@ -428,11 +433,12 @@ class Setup:
                 config.language = language
                 config.string_value = self._extract_display_string(
                     g,
-                    'displayName',
+                    WS.GROUP_DISPLAY_NAME,
                     language,
                     supported_languages,
                 )
                 db.session.add(config)
+            item_entries = []
             for i in g[WS.GROUP_ITEMS]:
                 for language in supported_languages:
                     config = StudyText()
@@ -441,11 +447,26 @@ class Setup:
                     config.language = language
                     config.string_value = self._extract_display_string(
                         i,
-                        'displayName',
+                        WS.ITEM_DISPLAY_NAME,
                         language,
                         supported_languages,
                     )
-                    db.session.add(config)
+                    item_description = self._extract_display_string(
+                        i,
+                        WS.ITEM_IMAGE_DESCRIPTION,
+                        language,
+                        supported_languages,
+                    )
+                    item_entries.append(config)
+                    if item_description is not None:
+                        config = StudyText()
+                        config.study_id = study_id
+                        config.string_key = f'ITEM_DESCRIPTION_{i["name"]}'
+                        config.language = language
+                        config.string_value = item_description
+                        item_entries.append(config)
+            db.session.add_all(item_entries)
+
         if "rankItemSubQuestions" in study_config:
             if not isinstance(study_config["rankItemSubQuestions"], dict):
                 for i, question in enumerate(study_config["rankItemSubQuestions"]):
