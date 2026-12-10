@@ -241,9 +241,7 @@ class Register(Request):
             label_text = ""
             error_text = ""
         for group in groups:
-            group.display_name = WS.get_study_text(
-                f'GROUP_{group.name}', self._language, study_id, self._app
-            )
+            group.display_name = WS.get_study_text(f'GROUP_{group.name}', self._language, study_id, self._app)
         if len(groups) >= 10:
             group_length = (len(groups) + 1) // 2
             groups = [groups[:group_length], groups[group_length:]]
