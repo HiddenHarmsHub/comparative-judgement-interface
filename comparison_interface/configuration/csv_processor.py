@@ -2,9 +2,22 @@ from csv import DictReader
 
 
 class CsvProcessor:
-    """A special validation class to validate a csv file used to upload images."""
+    """A special validation class to validate a csv file used to descibe the group/item config."""
 
-    def create_config_from_csv(self, file):
+    def _get_multilingual_field(self, row, key, languages):
+        if len(languages) == 1:
+            return row.get(key, None)
+        first_language = languages[0]
+        translations = {first_language: row[key]}
+        for column in row:
+            if column != key and column.startswith(key):
+                language = column.replace(key, '').strip().lower()
+                if language in languages:
+                    translations[language] = row.get(key, None)
+        return translations
+
+
+    def create_config_from_csv(self, file, languages):
         """Expand and restructure the data."""
         with open(file, mode='r') as csv_input:
             by_group = {}
@@ -25,9 +38,9 @@ class CsvProcessor:
                     }
                 item = {
                     "name": entry["item name"],
-                    "displayName": entry["item display name"],
+                    "displayName": self._get_multilingual_field(entry, "item display name", languages),
                     "imageName": entry["image"],
-                    "imageDescription": entry.get("item description", None),
+                    "imageDescription": self._get_multilingual_field(entry, "item description", languages),
                 }
                 if item["imageDescription"] in ['None', 'none']:
                     item["imageDescription"] = None

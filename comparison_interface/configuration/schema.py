@@ -54,9 +54,11 @@ class Item(Schema):
 
     id = fields.Int(required=False)
     name = fields.Str(required=True, validate=[validate.Length(min=1, max=200)])
-    displayName = fields.Str(required=True, validate=[validate.Length(min=1, max=200)])
+    displayName = OptionalMultiLangField(required=True, value_type="string", min_length=1, max_length=200)
     imageName = fields.Str(required=True, validate=[validate.Length(min=1, max=500)])
-    imageDescription = fields.Str(required=False, allow_none=True)
+    imageDescription = OptionalMultiLangField(
+        required=False, allow_none=True, value_type="string", min_length=1, max_length=400
+    )
 
     # Allowed Items Image size
     MIN_WIDTH = 300
@@ -109,7 +111,7 @@ class Group(Schema):
     """The schema for a Group."""
 
     name = fields.Str(required=True, validate=[validate.Length(min=1, max=200)])
-    displayName = fields.Str(required=True, validate=[validate.Length(min=1, max=200)])
+    displayName = OptionalMultiLangField(required=True, value_type="string", min_length=1, max_length=200)
     items = fields.List(fields.Nested(Item()), required=True, validate=[validate.Length(min=1, max=1000)])
     weight = fields.List(fields.Nested(Weight()), required=False, validate=[validate.Length(min=1, max=499500)])
 

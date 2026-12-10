@@ -69,8 +69,8 @@ class Setup:
         This could come from the config file or from the csv file.
 
         Args:
+            study_config (dict): the JSON configuration chunk for this study
             key (string): configuration key required
-            app (Flask app): Flask application
 
         Returns:
             string: Configuration value for the requested key
@@ -79,7 +79,10 @@ class Setup:
             # then we need to get the data from the csv file
             location = WS.get_configuration_location(self.app)
             filepath = os.path.join(location, study_config[WS.CONFIGURATION_COMPARISON]["csvFile"])
-            data = CsvProcessor().create_config_from_csv(filepath)
+            data = CsvProcessor().create_config_from_csv(
+                filepath,
+                self.app.config["SUPPORTED_LANGUAGES"],
+            )
             return data[key]
         else:
             if key not in study_config[WS.CONFIGURATION_COMPARISON]:
@@ -92,6 +95,8 @@ class Setup:
 
         Args:
             db (SQLAlchemy): Database connection
+            study_config (dict): the JSON configuration chunk for this study
+            study_id (int): the if (primary key) for this study in the database
         """
         for g in self._get_comparison_conf(study_config, WS.GROUPS):
             group = Group(name=g[WS.GROUP_NAME], display_name=g[WS.GROUP_DISPLAY_NAME], study_id=study_id)
