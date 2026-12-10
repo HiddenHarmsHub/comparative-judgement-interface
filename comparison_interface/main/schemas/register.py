@@ -27,7 +27,7 @@ class ParticipantSchemaFactory:
             require_ethics_acceptance (bool): Determine whether ethics agreement should be required.
 
         Returns:
-            type[marshmallow.Schema]: A configured schema class for the registration  end point.
+            type[marshmallow.Schema]: A configured schema class for the registration end point.
 
         Raises:
             ValueError: If ethics acceptance is required but its column is absent, or is not represented by a
