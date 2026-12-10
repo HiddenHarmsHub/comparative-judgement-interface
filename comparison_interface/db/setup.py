@@ -411,7 +411,10 @@ class Setup:
                     config.string_key = key
                     config.language = language
                     config.string_value = self._extract_display_string(
-                        study_config, key, language, supported_languages,
+                        study_config,
+                        key,
+                        language,
+                        supported_languages,
                     )
                     if isinstance(config.string_value, list):
                         config.string_value = '||'.join(config.string_value)
@@ -421,20 +424,26 @@ class Setup:
             for language in supported_languages:
                 config = StudyText()
                 config.study_id = study_id
-                config.string_key = g['name']
+                config.string_key = f'GROUP_{g["name"]}'
                 config.language = language
                 config.string_value = self._extract_display_string(
-                    g, 'displayName', language, supported_languages,
+                    g,
+                    'displayName',
+                    language,
+                    supported_languages,
                 )
                 db.session.add(config)
             for i in g[WS.GROUP_ITEMS]:
                 for language in supported_languages:
                     config = StudyText()
                     config.study_id = study_id
-                    config.string_key = i['name']
+                    config.string_key = f'ITEM_{i["name"]}'
                     config.language = language
                     config.string_value = self._extract_display_string(
-                        i, 'displayName', language, supported_languages,
+                        i,
+                        'displayName',
+                        language,
+                        supported_languages,
                     )
                     db.session.add(config)
         if "rankItemSubQuestions" in study_config:

@@ -17,7 +17,6 @@ class CsvProcessor:
                     translations[language] = row.get(key, None)
         return translations
 
-
     def create_config_from_csv(self, file, languages):
         """Expand and restructure the data."""
         with open(file, mode='r') as csv_input:

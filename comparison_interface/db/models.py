@@ -57,9 +57,7 @@ class Item(db.Model, BaseModel):
     image_path = db.Column(db.String(1000), nullable=False)
     created_date = db.Column(db.DateTime(timezone=True), default=datetime.now)
 
-    __table_args__ = (
-        UniqueConstraint('name', 'image_path', name='_item_name_image_path_uidx'),
-    )
+    __table_args__ = (UniqueConstraint('name', 'image_path', name='_item_name_image_path_uidx'),)
 
 
 class ItemGroup(db.Model, BaseModel):
