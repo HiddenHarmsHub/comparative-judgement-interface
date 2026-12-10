@@ -76,6 +76,16 @@ class Rank(Request):
                 },
             )
 
+        # add the display name for the current language
+        item_1.display_name = WS.get_study_text(f'ITEM_{item_1.name}', self._language, self._study_id, self._app)
+        item_1.image_description = WS.get_study_text(
+            f'ITEM_DESCRIPTION_{item_1.name}', self._language, self._study_id, self._app
+        )
+        item_2.display_name = WS.get_study_text(f'ITEM_{item_2.name}', self._language, self._study_id, self._app)
+        item_2.image_description = WS.get_study_text(
+            f'ITEM_DESCRIPTION_{item_2.name}', self._language, self._study_id, self._app
+        )
+
         if previous_id is not None:
             # if we are in a rejudging state get the current state to show to the participant:
             comparison_states = self._get_current_comparison_state()

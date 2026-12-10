@@ -84,7 +84,8 @@ class Validation:
                     self.__app.logger.info("structure of csv file is good")
                     # structure is fine so read the contents and send it to the comparisonConfiguration schema validator
                     config = CsvProcessor().create_config_from_csv(
-                        os.path.join(config_location, study["comparisonConfiguration"]["csvFile"])
+                        os.path.join(config_location, study["comparisonConfiguration"]["csvFile"]),
+                        list(conf["behaviourConfiguration"]["supportedLanguages"].keys()),
                     )
                     schema = CompSchema()
                     try:

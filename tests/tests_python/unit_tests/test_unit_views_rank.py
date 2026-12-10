@@ -915,7 +915,6 @@ def test_random_item_retrieval_only_one_item(equal_weight_app):
     # First add an extra set of data for the project that only has one item
     group_data = {
         'name': 'test_group',
-        'display_name': 'Test Group',
         'study_id': 1,
         'created_date': datetime.now(timezone.utc),
     }
@@ -923,7 +922,6 @@ def test_random_item_retrieval_only_one_item(equal_weight_app):
     db.session.add(group)
     item_data = {
         'name': 'item_name',
-        'display_name': 'Item Name',
         'image_path': 'image.png',
         'created_date': datetime.now(timezone.utc),
     }
