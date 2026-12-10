@@ -21,7 +21,7 @@
             "allowBack": true,
             "userRegistrationGroupQuestionLabel": "Which of these boroughs are you familiar with?",
             "userRegistrationGroupSelectionErr": "Please select at least one area.",
-            "rankItemInstructionLabel": "Which of these regions provides the bettter quality of the services listed below?",
+            "rankItemInstructionLabel": "Which of these regions provides the better quality of the services listed below?",
             "rankItemSubQuestions": [
                 "Housing",
                 "Schools",

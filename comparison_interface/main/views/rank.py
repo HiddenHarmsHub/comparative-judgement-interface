@@ -464,7 +464,7 @@ class Rank(Request):
         """Get summary statistics about the comparison made.
 
         Args:
-            multiple_studies (bool): Whether or not we are running in multiple studies mode or not.
+            multiple_studies (bool): Whether we are running in multiple studies mode - or not.
 
         Returns:
             compared: Number of comparisons made
