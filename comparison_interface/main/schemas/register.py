@@ -24,7 +24,7 @@ class ParticipantSchemaFactory:
 
         Args:
             table (sqlalchemy.Table): Reflected `participant` table.
-            require_ethics_acceptance (bool): Determine whether ethics agreement should be requireed.
+            require_ethics_acceptance (bool): Determine whether ethics agreement should be required.
 
         Returns:
             type[marshmallow.Schema]: A configured schema class for the registration  end point.
