@@ -5,10 +5,11 @@ class CsvProcessor:
     """A special validation class to validate a csv file used to descibe the group/item config."""
 
     def _get_multilingual_field(self, row, key, languages):
-        if len(languages) == 1:
-            return row.get(key, None)
+        main_language_string = row.get(key, None)
+        if len(languages) == 1 or main_language_string is None:
+            return main_language_string
         first_language = languages[0]
-        translations = {first_language: row[key]}
+        translations = {first_language: main_language_string}
         for column in row:
             if column != key and column.startswith(key):
                 language = column.replace(key, '').strip().lower()

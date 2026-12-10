@@ -23,14 +23,14 @@ class OptionalMultiLangField(fields.Field):
         if self.value_type == "string":
             if not isinstance(value, str):
                 raise ValidationError(
-                    "The value must be a string (either alone as the value in the langauge dictionary)."
+                    "The value must be a string (either alone as the value in the language dictionary)."
                 )
             self.validator(value)
 
         elif self.value_type == "list":
             if not isinstance(value, list):
                 raise ValidationError(
-                    "The value must be a list (either alone as the value in the langauge dictionary)."
+                    "The value must be a list (either alone as the value in the language dictionary)."
                 )
             self.validator(value)
 

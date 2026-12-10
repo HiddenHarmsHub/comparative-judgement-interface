@@ -9,6 +9,7 @@ from logging.handlers import RotatingFileHandler
 from flask import Flask, current_app, render_template, request, session
 from numpy.random import default_rng
 from sqlalchemy import inspect
+from sqlalchemy.exc import NoResultFound
 from whitenoise import WhiteNoise
 
 from comparison_interface.cli import blueprint as commands_bp
@@ -57,8 +58,11 @@ def create_app(testing=False, test_config=None):
         db_engine = db.engines['study_db']
         inspector = inspect(db_engine)
         if inspector.has_table("website_control"):
-            website_control = db.session.execute(db.select(WebsiteControl)).scalar_one()
-            app.config["SUPPORTED_LANGUAGES"] = list(website_control.supported_languages.keys())
+            try:
+                website_control = db.session.execute(db.select(WebsiteControl)).scalar_one()
+                app.config["SUPPORTED_LANGUAGES"] = list(website_control.supported_languages.keys())
+            except NoResultFound:
+                pass
         else:
             app.config["SUPPORTED_LANGUAGES"] = ["en"]
 

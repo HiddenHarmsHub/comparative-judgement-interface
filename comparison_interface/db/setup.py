@@ -99,7 +99,7 @@ class Setup:
             study_id (int): the if (primary key) for this study in the database
         """
         for g in self._get_comparison_conf(study_config, WS.GROUPS):
-            group = Group(name=g[WS.GROUP_NAME], display_name=g[WS.GROUP_DISPLAY_NAME], study_id=study_id)
+            group = Group(name=g[WS.GROUP_NAME], study_id=study_id)
             group = persist(db, group)
             # Setup the items and their weights
             items = self._setup_item(db, group, g)
@@ -184,7 +184,6 @@ class Setup:
             # Verify if the item already exists in the database
             query = db.select(Item).where(
                 Item.name == i[WS.ITEM_NAME],
-                Item.display_name == i[WS.ITEM_DISPLAY_NAME],
                 Item.image_path == i[WS.ITEM_IMAGE_NAME],
             )
             item = db.session.scalars(query).first()
@@ -195,16 +194,12 @@ class Setup:
                     item = Item(
                         item_id=i[WS.ITEM_ID],
                         name=i[WS.ITEM_NAME],
-                        display_name=i[WS.ITEM_DISPLAY_NAME],
-                        image_description=i.get(WS.ITEM_IMAGE_DESCRIPTION, None),
                         image_path=i[WS.ITEM_IMAGE_NAME],
                     )
                 else:
                     # this uses the implicit auto increment
                     item = Item(
                         name=i[WS.ITEM_NAME],
-                        display_name=i[WS.ITEM_DISPLAY_NAME],
-                        image_description=i.get(WS.ITEM_IMAGE_DESCRIPTION, None),
                         image_path=i[WS.ITEM_IMAGE_NAME],
                     )
                 persist(db, item)
@@ -390,6 +385,17 @@ class Setup:
                 config.question_text_key = f'study{study_id}question{i + 1}'
                 db.session.add(config)
 
+    def _extract_display_string(self, config, key, language, supported_languages):
+        if not isinstance(config[key], dict):
+            return config[key]
+        else:
+            if language in config[key]:
+                return config[key][language]
+            elif supported_languages[0] in config[key]:
+                return config[key][supported_languages[0]]
+            else:
+                return "missing"
+
     def _setup_study_text(self, db, study_config, study_id):
         supported_languages = list(self._get_config_value(WS.BEHAVIOUR_SUPPORTED_LANGUAGES).keys())
         study_keys = [
@@ -404,19 +410,33 @@ class Setup:
                     config.study_id = study_id
                     config.string_key = key
                     config.language = language
-                    if not isinstance(study_config[key], dict):
-                        config.string_value = study_config[key]
-                    else:
-                        if language in study_config[key]:
-                            config.string_value = study_config[key][language]
-                        elif supported_languages[0] in study_config[key]:
-                            config.string_value = study_config[key][supported_languages[0]]
-                        else:
-                            config.string_value = "missing"
+                    config.string_value = self._extract_display_string(
+                        study_config, key, language, supported_languages,
+                    )
                     if isinstance(config.string_value, list):
                         config.string_value = '||'.join(config.string_value)
                     db.session.add(config)
-        # TODO: load the group and item display names for each language
+        # load the translations for the items and groups
+        for g in self._get_comparison_conf(study_config, WS.GROUPS):
+            for language in supported_languages:
+                config = StudyText()
+                config.study_id = study_id
+                config.string_key = g['name']
+                config.language = language
+                config.string_value = self._extract_display_string(
+                    g, 'displayName', language, supported_languages,
+                )
+                db.session.add(config)
+            for i in g[WS.GROUP_ITEMS]:
+                for language in supported_languages:
+                    config = StudyText()
+                    config.study_id = study_id
+                    config.string_key = i['name']
+                    config.language = language
+                    config.string_value = self._extract_display_string(
+                        i, 'displayName', language, supported_languages,
+                    )
+                    db.session.add(config)
         if "rankItemSubQuestions" in study_config:
             if not isinstance(study_config["rankItemSubQuestions"], dict):
                 for i, question in enumerate(study_config["rankItemSubQuestions"]):
