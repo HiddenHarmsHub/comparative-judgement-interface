@@ -60,8 +60,8 @@ div.col {
     opacity: 0.6;
 }
 
-.selection-skipped, 
-.selection-skipped.text-selection-box{
+.selection-skipped,
+.selection-skipped.text-selection-box {
     border-style: solid;
     border-width: 10px;
     border-color: black;
@@ -103,10 +103,10 @@ a {
 }
 
 .text-selection-box {
-  padding: 1.5rem;
-  border: 2px solid #6c757d;
-  border-radius: 0.5rem;
-  cursor: pointer;
+    padding: 1.5rem;
+    border: 2px solid #6c757d;
+    border-radius: 0.5rem;
+    cursor: pointer;
 }
 
 .item-text {

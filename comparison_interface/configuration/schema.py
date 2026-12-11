@@ -480,11 +480,7 @@ class StudyConfiguration(Schema):
                 errors[group_index] = {"items": item_errors}
 
         if errors:
-            raise ValidationError({
-                "comparisonConfiguration": {
-                    "groups": errors
-                }
-            })
+            raise ValidationError({"comparisonConfiguration": {"groups": errors}})
 
 
 class Configuration(Schema):
