@@ -1,0 +1,14 @@
+<div class="col position-relative">
+  <div class="text-center mt-3">
+    <div id="{{ position }}-item" tabindex="0" role="{% if allow_ties %}checkbox{% else %}radio{% endif %}" aria-checked="false" class="mx-auto text-selection-box {{ position }}-item img-fluid img-constraint">
+      <span id="{{ side }}-item-label" class="item-text fs-3 fw-bold">
+        {{ item.display_name }}
+      </span>
+      {% if item.image_description %}
+        <span id="{{ side }}-item-description" class="item-text d-block">
+          {{ item.image_description }}
+        </span>
+      {% endif %}
+    </div>
+  </div>
+</div>

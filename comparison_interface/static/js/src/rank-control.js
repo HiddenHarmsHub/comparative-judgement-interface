@@ -36,11 +36,11 @@ $(function () {
     $('#rank-form').on('submit', checkSelection);
 });
 
-$("img").on('click', function () {
+$("img, .text-selection-box").on('click', function () {
     hintItem($(this));
 });
 
-$("img").on('keypress', function (e) {
+$("img, .text-selection-box").on('keypress', function (e) {
     if (e.key === ' ') {
         hintItem($(this));
     }

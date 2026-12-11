@@ -1,0 +1,9 @@
+<div class="col position-relative">
+    <div class="text-center">
+        <span aria-hidden="true" id="{{ position }}-item-label" class="fs-3 fw-bold">{{ item.display_name }}</span>
+        <span class="visually-hidden" id="{{ position }}-item-description">{% if item.image_description != None %}{{item.display_name}}: {{item.image_description}}{% else %}{{item.display_name}}{% endif %}</span>
+    </div>
+    <div class="text-center">
+        <img id="{{ position }}-item" tabindex="0" {% if not allow_ties %}role="radio"{% else %}role="checkbox"{% endif %} aria-checked="false" aria-labelledby="{{ position }}-item-description" src="{{ url_for('static', filename = 'images/' + item.image_path|string) }}" class="{{ position }}-item img-fluid img-constraint" alt="">
+    </div>
+</div>
