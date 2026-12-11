@@ -18,6 +18,7 @@
             "allowTies": true,
             "allowSkip": true,
             "allowBack": true,
+            "textMode": false,
             "rankItemInstructionLabel": "Click the region that has the higher rate of deprivation, then click on the blue confirm button.",
             "comparisonConfiguration" : {
                 "weightConfiguration": "equal",

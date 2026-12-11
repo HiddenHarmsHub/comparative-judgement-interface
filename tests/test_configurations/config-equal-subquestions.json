@@ -19,6 +19,7 @@
             "allowTies": true,
             "allowSkip": true,
             "allowBack": true,
+            "textMode": false,
             "userRegistrationGroupQuestionLabel": "Which of these boroughs are you familiar with?",
             "userRegistrationGroupSelectionErr": "Please select at least one area.",
             "rankItemInstructionLabel": "Which of these regions provides the better quality of the services listed below?",

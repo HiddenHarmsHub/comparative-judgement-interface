@@ -45,6 +45,7 @@ class Rank(Request):
         allow_ties = WS.get_study_conf(WS.BEHAVIOUR_ALLOW_TIES, self._study_id, self._app)
         allow_skip = WS.get_study_conf(WS.BEHAVIOUR_ALLOW_SKIP, self._study_id, self._app)
         allow_back = WS.get_study_conf(WS.BEHAVIOUR_ALLOW_BACK, self._study_id, self._app)
+        text_mode = WS.get_study_conf(WS.BEHAVIOUR_TEXT_MODE, self._study_id, self._app)
 
         use_escape_route = WS.get_study_conf(WS.BEHAVIOUR_ESCAPE_ROUTE, self._study_id, self._app)
 
@@ -130,6 +131,7 @@ class Rank(Request):
             'allow_ties': allow_ties,
             'allow_skip': allow_skip,
             'allow_back': allow_back,
+            'text_mode': text_mode,
             'study_id': self._study_id,
         }
         multiple_questions = db.session.get(StudyControl, self._study_id).multiple_questions

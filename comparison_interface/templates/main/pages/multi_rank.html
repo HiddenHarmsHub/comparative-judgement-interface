@@ -31,7 +31,23 @@
     </div>
     <div class="row pl-2 pr-2" {% if not allow_ties %}role="radiogroup" {% else %}role="group" {% endif %}
       aria-label="{{ item_group_selection_label }}">
-      <div class="col position-relative">
+     {% if text_mode %}
+        {% with item=item_1, position="left" %}
+          {% include "main/components/rank_text.html" %}
+        {% endwith %}
+        {% with item=item_2, position="right" %}
+          {% include "main/components/rank_text.html" %}
+        {% endwith %}
+      {% else %}
+        {% with item=item_1, position="left" %}
+          {% include "main/components/rank_image.html" %}
+        {% endwith %}
+        {% with item=item_2, position="right" %}
+          {% include "main/components/rank_image.html" %}
+        {% endwith %}
+      {% endif %}
+     
+      <!-- <div class="col position-relative">
         <div class="text-center">
           <span aria-hidden="true" id="left-item-label" class="fs-3 fw-bold">{{ item_1.display_name }}</span>
           <span class="visually-hidden" id="left-item-description">{% if item_1.image_description != None %}{{item_1.display_name}}: {{item_1.image_description}}{% else %}{{item_1.display_name}}{% endif %}</span>
@@ -52,7 +68,9 @@
             src="{{ url_for('static', filename = 'images/' + item_2.image_path|string) }}"
             class="right-item img-fluid img-constraint" alt="">
         </div>
-      </div>
+      </div> -->
+
+
     </div>
 
     <div class="row mt-5">

@@ -55,7 +55,7 @@ class Item(Schema):
     id = fields.Int(required=False)
     name = fields.Str(required=True, validate=[validate.Length(min=1, max=200)])
     displayName = OptionalMultiLangField(required=True, value_type="string", min_length=1, max_length=200)
-    imageName = fields.Str(required=True, validate=[validate.Length(min=1, max=500)])
+    imageName = fields.Str(required=False, allow_none=True, validate=[validate.Length(min=1, max=500)])
     imageDescription = OptionalMultiLangField(
         required=False, allow_none=True, value_type="string", min_length=1, max_length=400
     )
@@ -419,6 +419,7 @@ class StudyConfiguration(Schema):
     allowTies = fields.Boolean(required=True)
     allowSkip = fields.Boolean(required=True)
     allowBack = fields.Boolean(required=True)
+    textMode = fields.Boolean(required=True)
     offerEscapeRouteBetweenCycles = fields.Boolean(required=True)
     cycleLength = fields.Integer(required=False)
     maximumCyclesPerUser = fields.Integer(required=False)
@@ -457,6 +458,29 @@ class StudyConfiguration(Schema):
                 'You need to have one question per study or change the weight configuration.'
             )
         return data
+
+    @validates_schema
+    def _validate_image_names(self, data, **kwargs):
+        if data.get("textMode"):
+            return
+
+        groups = data.get("comparisonConfiguration", {}).get("groups", [])
+        errors = {}
+
+        for group_index, group in enumerate(groups):
+            item_errors = {}
+
+            for item_index, item in enumerate(group.get("items", [])):
+                if not item.get("imageName"):
+                    item_errors[item_index] = {
+                        "imageName": ["Image name must be supplied if the study is not using textMode"]
+                    }
+
+            if item_errors:
+                errors[group_index] = {"items": item_errors}
+
+        if errors:
+            raise ValidationError({"comparisonConfiguration": {"groups": errors}})
 
 
 class Configuration(Schema):

@@ -185,10 +185,7 @@ class Setup:
         items = []
         for i in g[WS.GROUP_ITEMS]:
             # Verify if the item already exists in the database
-            query = db.select(Item).where(
-                Item.name == i[WS.ITEM_NAME],
-                Item.image_path == i[WS.ITEM_IMAGE_NAME],
-            )
+            query = db.select(Item).where(Item.name == i[WS.ITEM_NAME])
             item = db.session.scalars(query).first()
 
             # Insert the item in the database if it doesn't exist
@@ -197,13 +194,13 @@ class Setup:
                     item = Item(
                         item_id=i[WS.ITEM_ID],
                         name=i[WS.ITEM_NAME],
-                        image_path=i[WS.ITEM_IMAGE_NAME],
+                        image_path=i.get(WS.ITEM_IMAGE_NAME, None),
                     )
                 else:
                     # this uses the implicit auto increment
                     item = Item(
                         name=i[WS.ITEM_NAME],
-                        image_path=i[WS.ITEM_IMAGE_NAME],
+                        image_path=i.get(WS.ITEM_IMAGE_NAME, None),
                     )
                 persist(db, item)
             else:
@@ -355,6 +352,7 @@ class Setup:
             config.allow_ties = study[WS.BEHAVIOUR_ALLOW_TIES]
             config.allow_skip = study[WS.BEHAVIOUR_ALLOW_SKIP]
             config.allow_back = study[WS.BEHAVIOUR_ALLOW_BACK]
+            config.text_mode = study[WS.BEHAVIOUR_TEXT_MODE]
             config.offer_escape_route_between_cycles = study[WS.BEHAVIOUR_ESCAPE_ROUTE]
             config.cycle_length = study[WS.BEHAVIOUR_CYCLE_LENGTH]
             config.maximum_cycles_per_user = study[WS.BEHAVIOUR_MAX_CYCLES]
