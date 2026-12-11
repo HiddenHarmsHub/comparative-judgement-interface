@@ -54,7 +54,7 @@ class Item(db.Model, BaseModel):
 
     item_id = db.Column(db.Integer, primary_key=True)
     name = db.Column(db.String(255), nullable=False)
-    image_path = db.Column(db.String(1000), nullable=False)
+    image_path = db.Column(db.String(1000), nullable=True)
     created_date = db.Column(db.DateTime(timezone=True), default=datetime.now)
 
     __table_args__ = (UniqueConstraint('name', 'image_path', name='_item_name_image_path_uidx'),)
@@ -277,6 +277,7 @@ class StudyControl(db.Model, BaseModel):
     allow_ties = db.Column(db.Boolean, nullable=False)
     allow_skip = db.Column(db.Boolean, nullable=False)
     allow_back = db.Column(db.Boolean, nullable=False)
+    text_mode = db.Column(db.Boolean, nullable=False)
     multiple_questions = db.Column(db.Boolean, nullable=False)
     offer_escape_route_between_cycles = db.Column(db.Boolean, nullable=False)
     cycle_length = db.Column(db.Integer, nullable=False)

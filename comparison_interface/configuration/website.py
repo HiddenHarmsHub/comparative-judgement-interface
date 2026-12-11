@@ -35,6 +35,7 @@ class Settings:
     BEHAVIOUR_ALLOW_TIES = "allowTies"
     BEHAVIOUR_ALLOW_SKIP = "allowSkip"
     BEHAVIOUR_ALLOW_BACK = "allowBack"
+    BEHAVIOUR_TEXT_MODE = "textMode"
     BEHAVIOUR_USER_INSTRUCTION_HTML = "userInstructionHtml"
     BEHAVIOUR_ETHICS_AGREEMENT_HTML = "ethicsAgreementHtml"
     BEHAVIOUR_SITE_POLICIES_HTML = "sitePoliciesHtml"

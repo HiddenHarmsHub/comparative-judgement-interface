@@ -31,14 +31,21 @@
       </div>
       <div class="row pl-2 pr-2"  {% if not allow_ties %}role="radiogroup" {% else %}role="group"{% endif %} aria-label="{{ item_group_selection_label }}">
         {% if not allow_ties %}<p id="additional-instructions" class="visually-hidden">{{ additional_screen_reader_instructions }}</p>{% endif %}
-        
-        {% with item=item_1, position="left" %}
-          {% include "main/components/rank_text.html" %}
-        {% endwith %}
-        {% with item=item_2, position="right" %}
-          {% include "main/components/rank_text.html" %}
-        {% endwith %}
-  
+        {% if text_mode %}
+          {% with item=item_1, position="left" %}
+            {% include "main/components/rank_text.html" %}
+          {% endwith %}
+          {% with item=item_2, position="right" %}
+            {% include "main/components/rank_text.html" %}
+          {% endwith %}
+        {% else %}
+          {% with item=item_1, position="left" %}
+            {% include "main/components/rank_image.html" %}
+          {% endwith %}
+          {% with item=item_2, position="right" %}
+            {% include "main/components/rank_image.html" %}
+          {% endwith %}
+        {% endif %}
       </div>
     </div>
     <div class="row pl-2 pr-2 mt-1">
