@@ -48,6 +48,7 @@ def test_weighted_total_not_allowed_with_multiple_questions():
         "allowTies": True,
         "allowSkip": True,
         "allowBack": True,
+        "textMode": False,
         "offerEscapeRouteBetweenCycles": False,
         "rankItemInstructionLabel": "Main question",
         "rankItemSubQuestions": ["subquestion1", "subquestion2"],
@@ -83,6 +84,7 @@ def test_behaviour_configuration_for_escape_route_true_with_all_requirements():
         "allowTies": True,
         "allowSkip": True,
         "allowBack": True,
+        "textMode": False,
         "offerEscapeRouteBetweenCycles": True,
         "cycleLength": 30,
         "maximumCyclesPerUser": 3,
@@ -118,6 +120,7 @@ def test_behaviour_configuration_for_escape_route_true_with_missing_requirements
         "allowTies": True,
         "allowSkip": True,
         "allowBack": True,
+        "textMode": False,
         "offerEscapeRouteBetweenCycles": True,
         "rankItemInstructionLabel": "Main question",
         "comparisonConfiguration": {
